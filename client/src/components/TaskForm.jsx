@@ -6,10 +6,30 @@ const initialForm = {
   priority: "Medium",
   dueDate: "",
   status: "Pending",
+  category: "",
+  project: "",
+  reminderAt: "",
+  reminderEnabled: false,
 };
+
+function toLocalDateTimeInput(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return localDate.toISOString().slice(0, 16);
+}
 
 export default function TaskForm({
   task,
+  categories,
+  categoriesLoading,
+  categoriesError,
+  projects,
+  projectsLoading,
+  projectsError,
   onSave,
   onCancel,
   saving,
@@ -27,6 +47,16 @@ export default function TaskForm({
           ? String(task.dueDate).slice(0, 10)
           : "",
         status: task.status || "Pending",
+        category:
+          task.category && typeof task.category === "object"
+            ? task.category._id || task.category.id || ""
+            : task.category || "",
+        project:
+          task.project && typeof task.project === "object"
+            ? task.project._id || task.project.id || ""
+            : task.project || "",
+        reminderAt: toLocalDateTimeInput(task.reminderAt),
+        reminderEnabled: task.reminderEnabled === true,
       });
     } else {
       setForm(initialForm);
@@ -48,6 +78,17 @@ export default function TaskForm({
       return;
     }
 
+    const reminderDate = form.reminderAt ? new Date(form.reminderAt) : null;
+    if (
+      form.reminderEnabled &&
+      (!reminderDate || reminderDate.getTime() <= Date.now())
+    ) {
+      setError(
+        "Enabled reminders must be scheduled for a future date and time."
+      );
+      return;
+    }
+
     setError("");
 
     try {
@@ -56,6 +97,10 @@ export default function TaskForm({
         title: form.title.trim(),
         description: form.description.trim(),
         dueDate: form.dueDate || null,
+        category: form.category || null,
+        project: form.project || null,
+        reminderAt: reminderDate ? reminderDate.toISOString() : null,
+        reminderEnabled: form.reminderEnabled,
       });
     } catch (err) {
       setError(err.message || "Unable to save task.");
@@ -130,6 +175,67 @@ export default function TaskForm({
             <option value="Completed">Completed</option>
           </select>
         </div>
+
+        <div>
+          <label htmlFor="category">Category</label>
+          <select
+            id="category"
+            name="category"
+            value={form.category}
+            onChange={handleChange}
+            disabled={categoriesLoading}
+          >
+            <option value="">Uncategorized</option>
+            {categories.map((category) => (
+              <option
+                key={category._id || category.id}
+                value={category._id || category.id}
+              >
+                {category.name}
+              </option>
+            ))}
+          </select>
+          {categoriesError && (
+            <p className="error-message" role="alert">
+              {categoriesError}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="project">Project</label>
+          <select
+            id="project"
+            name="project"
+            value={form.project}
+            onChange={handleChange}
+            disabled={projectsLoading}
+          >
+            <option value="">No Project</option>
+            {form.project &&
+              !projects.some(
+                (project) => (project._id || project.id) === form.project
+              ) && (
+                <option value={form.project}>
+                  Currently assigned project unavailable
+                </option>
+              )}
+            {projects.map((project) => (
+              <option
+                key={project._id || project.id}
+                value={project._id || project.id}
+              >
+                {project.name}
+              </option>
+            ))}
+          </select>
+          {projectsLoading && <p className="form-hint">Loading projects...</p>}
+          {projectsError && (
+            <p className="error-message" role="alert">
+              {projectsError}
+            </p>
+          )}
+        </div>
       </div>
 
       <label htmlFor="dueDate">Due date</label>
@@ -140,6 +246,38 @@ export default function TaskForm({
         value={form.dueDate}
         onChange={handleChange}
       />
+
+      <fieldset className="reminder-settings">
+        <legend>Reminder</legend>
+        <label className="reminder-toggle" htmlFor="reminderEnabled">
+          <input
+            id="reminderEnabled"
+            name="reminderEnabled"
+            type="checkbox"
+            checked={form.reminderEnabled}
+            onChange={(event) =>
+              setForm((previous) => ({
+                ...previous,
+                reminderEnabled: event.target.checked,
+              }))
+            }
+          />
+          Enable reminder
+        </label>
+        <label htmlFor="reminderAt">Reminder date and time</label>
+        <input
+          id="reminderAt"
+          name="reminderAt"
+          type="datetime-local"
+          value={form.reminderAt}
+          onChange={handleChange}
+          aria-describedby="reminder-delivery-note"
+        />
+        <p id="reminder-delivery-note" className="form-hint">
+          This saves a reminder setting. Browser notifications are best-effort
+          while TaskFlow is open; they are not delivered when it is closed.
+        </p>
+      </fieldset>
 
       {error && <p className="error-message">{error}</p>}
 

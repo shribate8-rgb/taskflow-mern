@@ -28,9 +28,31 @@ const taskSchema = new mongoose.Schema(
       default: "Pending",
     },
 
+    category: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
+      default: null,
+    },
+
+    project: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Project",
+      default: null,
+    },
+
     dueDate: {
       type: Date,
       default: null,
+    },
+
+    reminderAt: {
+      type: Date,
+      default: null,
+    },
+
+    reminderEnabled: {
+      type: Boolean,
+      default: false,
     },
   },
   { timestamps: true }

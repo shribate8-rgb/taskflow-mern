@@ -1,24 +1,6 @@
+import { request } from "./request";
+
 const API_URL = `${import.meta.env.VITE_API_URL}/tasks`;
-
-async function request(url, options = {}) {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-  });
-
-  const result = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(
-      result.message || result.error || `Request failed: ${response.status}`
-    );
-  }
-
-  return result;
-}
 
 // Backend response array किंवा { tasks: [...] } / { data: [...] } असू शकतो.
 export async function getTasks(filters = {}) {
@@ -34,6 +16,14 @@ export async function getTasks(filters = {}) {
 
   if (filters.priority) {
     params.set("priority", filters.priority);
+  }
+
+  if (filters.category) {
+    params.set("category", filters.category);
+  }
+
+  if (filters.project) {
+    params.set("project", filters.project);
   }
 
   const query = params.toString();

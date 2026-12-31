@@ -30,6 +30,8 @@ export default function TaskDetails({
   onEdit,
   onDelete,
   error,
+  categoryName,
+  projectName,
 }) {
   if (!task) return null;
 
@@ -69,6 +71,14 @@ export default function TaskDetails({
             <strong>{task.status || "Pending"}</strong>
           </div>
           <div className="task-detail-row">
+            <span>Category</span>
+            <strong>{categoryName}</strong>
+          </div>
+          <div className="task-detail-row">
+            <span>Project</span>
+            <strong>{projectName}</strong>
+          </div>
+          <div className="task-detail-row">
             <span>Due date</span>
             <strong>
               {task.dueDate
@@ -76,6 +86,20 @@ export default function TaskDetails({
                 : "No due date"}
             </strong>
           </div>
+          <div className="task-detail-row">
+            <span>Reminder setting</span>
+            <strong>{task.reminderEnabled ? "Enabled" : "Disabled"}</strong>
+          </div>
+          {task.reminderAt && (
+            <div className="task-detail-row">
+              <span>Reminder date and time</span>
+              <strong>{formatDate(task.reminderAt, true)}</strong>
+            </div>
+          )}
+          <p className="reminder-delivery-note">
+            Reminder settings are saved with this task. Browser notifications
+            are best-effort and require TaskFlow to remain open.
+          </p>
           <div className="task-detail-row">
             <span>Created</span>
             <strong>{formatDate(task.createdAt, true)}</strong>

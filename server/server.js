@@ -7,6 +7,8 @@ const cors = require("cors");
 
 const connectDB = require("./config/db");
 const taskRoutes = require("./routes/taskRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
+const projectRoutes = require("./routes/projectRoutes");
 
 const app = express();
 
@@ -21,6 +23,8 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/tasks", taskRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/projects", projectRoutes);
 
 // Not-found handler
 app.use((req, res) => {

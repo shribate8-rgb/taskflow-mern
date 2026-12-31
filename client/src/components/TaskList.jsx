@@ -3,6 +3,8 @@ import TaskCard from "./TaskCard";
 export default function TaskList({
   tasks,
   loading,
+  hasAnyTasks,
+  onAddTask,
   onView,
   onEdit,
   onDelete,
@@ -15,8 +17,24 @@ export default function TaskList({
     return (
       <div className="empty-state">
         <div className="empty-icon">✓</div>
-        <h3>No tasks found</h3>
-        <p>Create a new task or change your search filters.</p>
+        {hasAnyTasks ? (
+          <>
+            <h3>No tasks match these filters</h3>
+            <p>Try changing your search or filters.</p>
+          </>
+        ) : (
+          <>
+            <h3>No tasks yet</h3>
+            <p>Add your first task to get started.</p>
+            <button
+              type="button"
+              className="button button-primary"
+              onClick={onAddTask}
+            >
+              ＋ Add Task
+            </button>
+          </>
+        )}
       </div>
     );
   }

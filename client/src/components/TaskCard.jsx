@@ -75,6 +75,11 @@ export default function TaskCard({
         {task.description || "No description provided."}
       </p>
 
+      <div className="task-card-category">
+        <span className="category-badge">{task.categoryName}</span>
+        <span className="project-badge">{task.projectName}</span>
+      </div>
+
       <div className="task-card-bottom">
         <span
           className={`status status-${String(
